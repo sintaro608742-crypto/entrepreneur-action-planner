@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>起業アクションプランナー | AI×マーケティング起業塾</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        /* アクセス拒否画面 */
+        .access-denied {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .access-denied h2 {
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .access-denied p {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        /* メインコンテンツ */
+        .main-content {
+            display: none;
+        }
+
+        .main-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        /* ステップインジケーター */
+        .steps-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .step-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .step-dot.active {
+            background: white;
+            color: #667eea;
+            transform: scale(1.2);
+        }
+
+        .step-dot.completed {
+            background: #2ecc71;
+            color: white;
+        }
+
+        /* バケットリストセクション */
+        .bucket-input-area {
+            margin-bottom: 20px;
+        }
+
+        .bucket-input-area input {
+            width: calc(100% - 60px);
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .bucket-input-area input:focus {
+            border-color: #667eea;
+        }
+
+        .bucket-input-area button {
+            width: 50px;
+            height: 45px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 10px;
+            font-size: 1.5em;
+            cursor: pointer;
+            margin-left: 5px;
+            transition: background 0.3s;
+        }
+
+        .bucket-input-area button:hover {
+            background: #764ba2;
+        }
+
+        .bucket-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .bucket-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bucket-item:last-child {
+            border-bottom: none;
+        }
+
+        .bucket-item .icon {
+            font-size: 1.5em;
+            margin-right: 15px;
+        }
+
+        .bucket-item .text {
+            flex: 1;
+        }
+
+        .bucket-item .delete-btn {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            font-size: 1.2em;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+
+        .bucket-item .delete-btn:hover {
+            opacity: 1;
+        }
+
+        /* カテゴリボタン */
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .category-btn {
+            padding: 8px 15px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .category-btn:hover, .category-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        /* セレクトステップ */
+        .select-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .select-item:hover {
+            border-color: #667eea;
+        }
+
+        .select-item.selected {
+            border-color: #2ecc71;
+            background: #f0fff4;
+        }
+
+        .select-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .select-item .item-text {
+            flex: 1;
+        }
+
+        .select-item .startup-badge {
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+        }
+
+        /* 30日プラン */
+        .plan-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .week-section {
+            margin-bottom: 25px;
+        }
+
+        .week-section h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .day-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .day-number {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .day-content {
+            flex: 1;
+        }
+
+        .day-task {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .day-detail {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* ボタン */
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-success {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        /* ヒント */
+        .hint {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .hint p {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* カウンター */
+        .counter {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .counter .number {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .counter .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        /* 結果サマリー */
+        .summary-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card h3 {
+            margin-bottom: 15px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        /* PDF出力 */
+        .pdf-section {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        /* 空の状態 */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.4em;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .action-buttons .btn {
+                width: 100%;
+            }
+        }
+
+        /* 印刷用 */
+        @media print {
+            body {
+                background: white;
+            }
+
+            .header, .steps-indicator, .action-buttons, .btn {
+                display: none;
+            }
+
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>起業アクションプランナー</h1>
+            <p>夢を30日アクションに変換する</p>
+        </div>
+
+        <!-- アクセス拒否画面 -->
+        <div id="accessDenied" class="access-denied">
+            <h2>アクセスキーが必要です</h2>
+            <p>
+                このツールは説明会参加者限定です。<br>
+                説明会でお渡しするURLからアクセスしてください。<br><br>
+                ご質問は説明会運営までお問い合わせください。
+            </p>
+        </div>
+
+        <!-- メインコンテンツ -->
+        <div id="mainContent" class="main-content">
+            <!-- ステップインジケーター -->
+            <div class="steps-indicator">
+                <div class="step-dot active" data-step="1">1</div>
+                <div class="step-dot" data-step="2">2</div>
+                <div class="step-dot" data-step="3">3</div>
+            </div>
+
+            <!-- ステップ1: バケットリスト -->
+            <div id="step1" class="step-content">
+                <div class="card">
+                    <h2>Step 1: 夢リストを作成</h2>
+                    <div class="hint">
+                        <p>人生でやりたいこと、叶えたいことを思いつくまま書き出してください。</p>
+                    </div>
+
+                    <div class="category-buttons">
+                        <button class="category-btn active" data-category="all">すべて</button>
+                        <button class="category-btn" data-category="career">キャリア</button>
+                        <button class="category-btn" data-category="money">お金</button>
+                        <button class="category-btn" data-category="lifestyle">ライフスタイル</button>
+                        <button class="category-btn" data-category="experience">経験</button>
+                        <button class="category-btn" data-category="growth">成長</button>
+                    </div>
+
+                    <div class="bucket-input-area">
+                        <input type="text" id="bucketInput" placeholder="やりたいことを入力..." maxlength="100">
+                        <button onclick="addBucketItem()">+</button>
+                    </div>
+
+                    <div class="counter">
+                        <div class="number" id="bucketCount">0</div>
+                        <div class="label">個の夢</div>
+                    </div>
+
+                    <div class="bucket-list" id="bucketList">
+                        <div class="empty-state">
+                            <div class="icon">🌟</div>
+                            <p>まだ夢リストがありません<br>上の入力欄から追加してください</p>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="loadSamples()">サンプルを追加</button>
+                        <button class="btn btn-primary" onclick="goToStep(2)" id="toStep2Btn" disabled>次へ進む</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ステップ2: 起業で実現 -->
+            <div id="step2" class="step-content" style="display: none;">
+                <div class="card">
+                    <h2>Step 2: 起業で叶えられる夢を選ぶ</h2>
+                    <div class="hint">
+                        <p>「これは起業したら実現できるかも」という夢にチェックを入れてください。</p>
+                    </div>
+
+                    <div class="counter">
+                        <div class="number" id="selectedCount">0</div>
+                        <div class="label">個選択中</div>
+                    </div>
+
+                    <div class="bucket-list" id="selectList">
+                        <!-- 動的に生成 -->
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="goToStep(1)">戻る</button>
+                        <button class="btn btn-primary" onclick="generatePlan()" id="generateBtn" disabled>30日プランを生成</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ステップ3: 30日プラン -->
+            <div id="step3" class="step-content" style="display: none;">
+                <div class="card">
+                    <h2>Step 3: あなたの30日アクションプラン</h2>
+
+                    <div class="summary-card">
+                        <h3>選んだ夢</h3>
+                        <div id="selectedDreamsSummary">
+                            <!-- 動的に生成 -->
+                        </div>
+                    </div>
+
+                    <div class="plan-container" id="planContainer">
+                        <!-- 動的に生成 -->
+                    </div>
+
+                    <div class="pdf-section">
+                        <p>このプランを保存して、毎日チェックしましょう！</p>
+                        <button class="btn btn-success" onclick="printPlan()">PDF/印刷</button>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="goToStep(2)">戻る</button>
+                        <button class="btn btn-primary" onclick="startOver()">最初からやり直す</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // アクセスキー設定
+        const validKeys = {
+            "demo": { expires: "2099-12-31", name: "デモ用（無期限）" },
+            "1215session": { expires: "2024-12-22", name: "12/15説明会" },
+        };
+
+        // アクセスキーチェック
+        function checkAccess() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const key = urlParams.get('key');
+
+            if (!key || !validKeys[key]) {
+                return false;
+            }
+
+            const keyData = validKeys[key];
+            const expireDate = new Date(keyData.expires);
+            const today = new Date();
+
+            if (today > expireDate) {
+                return false;
+            }
+
+            return true;
+        }
+
+        // 初期化
+        let bucketItems = [];
+        let selectedItems = [];
+        let currentCategory = 'all';
+
+        // カテゴリアイコン
+        const categoryIcons = {
+            career: '💼',
+            money: '💰',
+            lifestyle: '🏠',
+            experience: '✈️',
+            growth: '📚'
+        };
+
+        // サンプルデータ
+        const sampleItems = [
+            { text: '月収100万円を達成する', category: 'money' },
+            { text: '好きな時間に働く', category: 'lifestyle' },
+            { text: '世界一周旅行をする', category: 'experience' },
+            { text: '自分のビジネスを持つ', category: 'career' },
+            { text: 'スキルを身につけて成長する', category: 'growth' },
+            { text: '家族との時間を増やす', category: 'lifestyle' },
+            { text: '副業で本業以上の収入を得る', category: 'money' },
+            { text: '本を出版する', category: 'growth' },
+            { text: 'セミナー講師になる', category: 'career' },
+            { text: '海外で仕事をする', category: 'experience' }
+        ];
+
+        // 30日プランのテンプレート
+        const planTemplates = {
+            money: [
+                { task: 'お金のゴールを明確にする', detail: '月収目標、年収目標を具体的な数字で設定' },
+                { task: '収入源を10個リストアップ', detail: 'どんな方法でお金を稼げるか洗い出す' },
+                { task: '最も興味のある方法を3つに絞る', detail: '自分に合いそうなものを選ぶ' },
+                { task: '各方法の成功事例を調べる', detail: '実際に成功している人を3人見つける' },
+                { task: '必要なスキルをリストアップ', detail: '何を学べばいいか明確にする' }
+            ],
+            career: [
+                { task: '理想の働き方を言語化する', detail: '時間、場所、人間関係など' },
+                { task: '自分の強みを10個書き出す', detail: '他人より得意なこと、褒められること' },
+                { task: 'ビジネスアイデアを20個出す', detail: '良し悪し関係なく出し切る' },
+                { task: 'アイデアを3つに絞る', detail: '実現可能性と興味で選ぶ' },
+                { task: 'ターゲット顧客を明確にする', detail: '誰の役に立つビジネスか' }
+            ],
+            lifestyle: [
+                { task: '理想の1日のスケジュールを書く', detail: '起床から就寝まで' },
+                { task: '現状との差分を明確にする', detail: '何を変えれば理想に近づくか' },
+                { task: '時間の使い方を記録する', detail: '1日の行動を全て記録' },
+                { task: '無駄な時間を特定する', detail: '削減できる活動を見つける' },
+                { task: '朝のルーティンを1つ決める', detail: '毎朝やることを決める' }
+            ],
+            experience: [
+                { task: 'やりたい経験リストを作る', detail: '具体的に何がしたいか' },
+                { task: '実現に必要なお金を計算', detail: '旅行なら費用、資格なら受験料' },
+                { task: '期限を決める', detail: 'いつまでに実現するか' },
+                { task: '今日できることを1つやる', detail: '調べる、予約する、申し込む' },
+                { task: '経験者に話を聞く', detail: 'SNSやブログで情報収集' }
+            ],
+            growth: [
+                { task: '身につけたいスキルを3つ決める', detail: '優先順位をつける' },
+                { task: '学習方法を調べる', detail: '本、動画、スクール、独学' },
+                { task: '1日30分の学習時間を確保', detail: 'いつ学ぶか決める' },
+                { task: '最初の教材を購入/入手', detail: '本を1冊買う、講座に申し込む' },
+                { task: '学んだことをアウトプット', detail: 'SNSで発信、誰かに教える' }
+            ]
+        };
+
+        // 起動時チェック
+        if (checkAccess()) {
+            document.getElementById('accessDenied').style.display = 'none';
+            document.getElementById('mainContent').classList.add('active');
+            loadFromStorage();
+        }
+
+        // カテゴリボタン
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = btn.dataset.category;
+            });
+        });
+
+        // Enterキーで追加
+        document.getElementById('bucketInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addBucketItem();
+            }
+        });
+
+        // バケットアイテム追加
+        function addBucketItem() {
+            const input = document.getElementById('bucketInput');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            const category = currentCategory === 'all' ? 'career' : currentCategory;
+            const item = {
+                id: Date.now(),
+                text: text,
+                category: category
+            };
+
+            bucketItems.push(item);
+            input.value = '';
+            renderBucketList();
+            saveToStorage();
+            updateButtons();
+        }
+
+        // サンプル追加
+        function loadSamples() {
+            sampleItems.forEach(sample => {
+                if (!bucketItems.find(item => item.text === sample.text)) {
+                    bucketItems.push({
+                        id: Date.now() + Math.random(),
+                        text: sample.text,
+                        category: sample.category
+                    });
+                }
+            });
+            renderBucketList();
+            saveToStorage();
+            updateButtons();
+        }
+
+        // バケットリスト描画
+        function renderBucketList() {
+            const list = document.getElementById('bucketList');
+            document.getElementById('bucketCount').textContent = bucketItems.length;
+
+            if (bucketItems.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">🌟</div>
+                        <p>まだ夢リストがありません<br>上の入力欄から追加してください</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = bucketItems.map(item => `
+                <div class="bucket-item" data-id="${item.id}">
+                    <span class="icon">${categoryIcons[item.category] || '🌟'}</span>
+                    <span class="text">${escapeHtml(item.text)}</span>
+                    <button class="delete-btn" onclick="deleteBucketItem(${item.id})">×</button>
+                </div>
+            `).join('');
+        }
+
+        // アイテム削除
+        function deleteBucketItem(id) {
+            bucketItems = bucketItems.filter(item => item.id !== id);
+            renderBucketList();
+            saveToStorage();
+            updateButtons();
+        }
+
+        // ステップ移動
+        function goToStep(stepNum) {
+            // すべてのステップを非表示
+            document.querySelectorAll('.step-content').forEach(s => s.style.display = 'none');
+            // 対象ステップを表示
+            document.getElementById(`step${stepNum}`).style.display = 'block';
+            // インジケーター更新
+            document.querySelectorAll('.step-dot').forEach((dot, index) => {
+                dot.classList.remove('active');
+                if (index + 1 < stepNum) {
+                    dot.classList.add('completed');
+                } else {
+                    dot.classList.remove('completed');
+                }
+                if (index + 1 === stepNum) {
+                    dot.classList.add('active');
+                }
+            });
+
+            // ステップ2に移動時、選択リストを生成
+            if (stepNum === 2) {
+                renderSelectList();
+            }
+        }
+
+        // 選択リスト描画
+        function renderSelectList() {
+            const list = document.getElementById('selectList');
+            list.innerHTML = bucketItems.map(item => `
+                <div class="select-item ${selectedItems.includes(item.id) ? 'selected' : ''}" onclick="toggleSelect(${item.id})">
+                    <input type="checkbox" ${selectedItems.includes(item.id) ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelect(${item.id})">
+                    <span class="icon">${categoryIcons[item.category] || '🌟'}</span>
+                    <span class="item-text">${escapeHtml(item.text)}</span>
+                    <span class="startup-badge">起業で叶う</span>
+                </div>
+            `).join('');
+            updateSelectedCount();
+        }
+
+        // 選択トグル
+        function toggleSelect(id) {
+            if (selectedItems.includes(id)) {
+                selectedItems = selectedItems.filter(i => i !== id);
+            } else {
+                selectedItems.push(id);
+            }
+            renderSelectList();
+            updateButtons();
+        }
+
+        // 選択数更新
+        function updateSelectedCount() {
+            document.getElementById('selectedCount').textContent = selectedItems.length;
+        }
+
+        // ボタン状態更新
+        function updateButtons() {
+            document.getElementById('toStep2Btn').disabled = bucketItems.length === 0;
+            document.getElementById('generateBtn').disabled = selectedItems.length === 0;
+        }
+
+        // 30日プラン生成
+        function generatePlan() {
+            const selected = bucketItems.filter(item => selectedItems.includes(item.id));
+
+            // サマリー表示
+            const summaryDiv = document.getElementById('selectedDreamsSummary');
+            summaryDiv.innerHTML = selected.map(item => `
+                <div class="summary-item">
+                    <span>${categoryIcons[item.category] || '🌟'}</span>
+                    <span>${escapeHtml(item.text)}</span>
+                </div>
+            `).join('');
+
+            // カテゴリ別にタスクを集める
+            const categories = [...new Set(selected.map(item => item.category))];
+            let allTasks = [];
+
+            categories.forEach(cat => {
+                const templates = planTemplates[cat] || planTemplates.career;
+                templates.forEach(t => {
+                    allTasks.push({
+                        ...t,
+                        category: cat
+                    });
+                });
+            });
+
+            // 30日分にシャッフル＆調整
+            const plan = generate30DayPlan(allTasks, selected);
+
+            // プラン描画
+            renderPlan(plan);
+
+            goToStep(3);
+        }
+
+        // 30日プラン生成ロジック
+        function generate30DayPlan(tasks, selectedDreams) {
+            const plan = [];
+            const categories = [...new Set(selectedDreams.map(d => d.category))];
+
+            // 週ごとのテーマ
+            const weekThemes = [
+                { theme: '自己分析と目標設定', focus: 'planning' },
+                { theme: '情報収集と学習', focus: 'learning' },
+                { theme: '小さな実践', focus: 'action' },
+                { theme: '振り返りと調整', focus: 'review' }
+            ];
+
+            // 汎用タスクプール
+            const genericTasks = {
+                planning: [
+                    { task: '理想の未来を紙に書き出す', detail: '1年後、3年後、5年後を想像' },
+                    { task: 'ゴールを数値化する', detail: '測定可能な目標に変換' },
+                    { task: 'マイルストーンを設定', detail: '3ヶ月ごとの中間目標' },
+                    { task: '障害になりそうなものをリストアップ', detail: '事前に対策を考える' },
+                    { task: '協力者・メンターを探す', detail: '一人でやらない' },
+                    { task: '時間の使い方を見直す', detail: '起業に使える時間を確保' },
+                    { task: '断捨離する', detail: '不要なものを手放す' }
+                ],
+                learning: [
+                    { task: '成功者の本を1冊読む', detail: '起業家の自伝がおすすめ' },
+                    { task: 'YouTube動画を10本見る', detail: '起業・ビジネス系チャンネル' },
+                    { task: 'ポッドキャストを聴く', detail: '通勤時間を活用' },
+                    { task: 'オンライン講座を探す', detail: 'Udemy、Schooなど' },
+                    { task: '業界のニュースをチェック', detail: 'トレンドを把握' },
+                    { task: 'SNSで発信者を10人フォロー', detail: '情報収集源を確保' },
+                    { task: 'コミュニティに参加', detail: '同じ志を持つ仲間を見つける' }
+                ],
+                action: [
+                    { task: 'SNSアカウントを整備', detail: 'プロフィールを起業家仕様に' },
+                    { task: '自己紹介文を作成', detail: '30秒で伝えられるように' },
+                    { task: '名刺を作る（デジタル可）', detail: '自分の肩書きを決める' },
+                    { task: '誰かに夢を話す', detail: '口に出すことで覚悟が決まる' },
+                    { task: '小さな価値提供をする', detail: '無料で誰かの役に立つ' },
+                    { task: 'フィードバックをもらう', detail: '改善点を聞く' },
+                    { task: '最初の一歩を決めて実行', detail: '完璧じゃなくてOK' }
+                ],
+                review: [
+                    { task: 'この1ヶ月を振り返る', detail: 'できたこと、できなかったこと' },
+                    { task: '計画を修正する', detail: '現実に合わせて調整' },
+                    { task: '次の30日の目標を設定', detail: 'より具体的に' },
+                    { task: '自分を褒める', detail: 'ここまで続けた自分は偉い' },
+                    { task: '成功をイメージする', detail: '叶った瞬間を想像' },
+                    { task: '感謝リストを書く', detail: '支えてくれる人に感謝' },
+                    { task: '宣言する', detail: '「私は○○を実現する」' }
+                ]
+            };
+
+            let dayCount = 1;
+
+            for (let week = 0; week < 4; week++) {
+                const weekData = weekThemes[week];
+                const daysInWeek = week < 3 ? 7 : 9; // 最終週は9日間
+
+                for (let d = 0; d < daysInWeek; d++) {
+                    const catIndex = dayCount % categories.length;
+                    const category = categories[catIndex];
+                    const catTasks = planTemplates[category] || planTemplates.career;
+                    const genericPool = genericTasks[weekData.focus];
+
+                    // カテゴリ固有タスクと汎用タスクをミックス
+                    let taskPool = [...catTasks, ...genericPool];
+                    const taskIndex = (dayCount - 1) % taskPool.length;
+                    const selectedTask = taskPool[taskIndex];
+
+                    plan.push({
+                        day: dayCount,
+                        week: week + 1,
+                        task: selectedTask.task,
+                        detail: selectedTask.detail,
+                        category: category
+                    });
+
+                    dayCount++;
+                }
+            }
+
+            return plan;
+        }
+
+        // プラン描画
+        function renderPlan(plan) {
+            const container = document.getElementById('planContainer');
+            const weeks = [[], [], [], []];
+
+            plan.forEach(item => {
+                weeks[item.week - 1].push(item);
+            });
+
+            const weekNames = ['Week 1: 自己分析と目標設定', 'Week 2: 情報収集と学習', 'Week 3: 小さな実践', 'Week 4: 振り返りと調整'];
+
+            container.innerHTML = weeks.map((weekPlan, index) => `
+                <div class="week-section">
+                    <h3>${weekNames[index]}</h3>
+                    ${weekPlan.map(item => `
+                        <div class="day-item">
+                            <div class="day-number">${item.day}</div>
+                            <div class="day-content">
+                                <div class="day-task">${categoryIcons[item.category] || '🌟'} ${escapeHtml(item.task)}</div>
+                                <div class="day-detail">${escapeHtml(item.detail)}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `).join('');
+        }
+
+        // 印刷
+        function printPlan() {
+            window.print();
+        }
+
+        // やり直し
+        function startOver() {
+            if (confirm('最初からやり直しますか？入力内容は保持されます。')) {
+                selectedItems = [];
+                goToStep(1);
+            }
+        }
+
+        // ストレージ保存
+        function saveToStorage() {
+            localStorage.setItem('h4_bucket_items', JSON.stringify(bucketItems));
+        }
+
+        // ストレージ読み込み
+        function loadFromStorage() {
+            const saved = localStorage.getItem('h4_bucket_items');
+            if (saved) {
+                bucketItems = JSON.parse(saved);
+                renderBucketList();
+                updateButtons();
+            }
+        }
+
+        // HTMLエスケープ
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
